@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Debug APK
 
 on:
   workflow_dispatch:
@@ -11,35 +11,49 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '20'
+          cache: 'npm'
 
-      - uses: actions/setup-java@v5
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: '17'
 
-      - name: Install Capacitor and Firebase plugins
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Capacitor and background geolocation plugin
         run: |
-          npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/local-notifications @capacitor-firebase/authentication @capacitor-firebase/firestore
+          npm install @capgo/background-geolocation --no-save
 
-      - name: Add Android platform
+      - name: Add Android platform only if missing
+        if: hashFiles('android/app/build.gradle') == ''
         run: npx cap add android
 
-      - name: Copy google-services.json
+      - name: Copy google-services.json if present at root
+        if: hashFiles('google-services.json') != ''
         run: cp google-services.json android/app/google-services.json
 
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build Debug APK
-        run: cd android && ./gradlew assembleDebug
+      - name: Clean and build Debug APK
+        working-directory: android
+        run: ./gradlew clean assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: kurye-takip-apk
+          name: app-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
