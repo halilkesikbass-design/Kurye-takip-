@@ -29,16 +29,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies
-        run: |
-          if [ -f package.json ]; then
-            npm install
-          else
-            npm init -y
-          fi
-
       - name: Install Capacitor and background geolocation plugin
         run: |
+          if [ ! -f package.json ]; then
+            npm init -y
+          fi
           npm install @capacitor/core @capacitor/cli @capacitor/android @capgo/background-geolocation --no-save
 
       - name: Copy google-services.json if present at root
@@ -50,7 +45,18 @@ jobs:
 
       - name: Clean and build Debug APK
         working-directory: android
-        run: ./gradlew clean assembleDebug
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew clean assembleDebug
+          elif command -v gradle >/dev/null 2>&1; then
+            gradle wrapper
+            chmod +x ./gradlew
+            ./gradlew clean assembleDebug
+          else
+            echo "gradlew ve sistem gradle bulunamadi"
+            exit 1
+          fi
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
