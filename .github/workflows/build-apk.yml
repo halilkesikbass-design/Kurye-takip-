@@ -32,7 +32,6 @@ jobs:
       - name: Backup existing Android files
         run: |
           mkdir -p /tmp/cap_backup/res/xml
-          [ -f android/app/build.gradle ] && cp android/app/build.gradle /tmp/cap_backup/build.gradle
           [ -f android/app/google-services.json ] && cp android/app/google-services.json /tmp/cap_backup/google-services.json
           [ -f google-services.json ] && cp google-services.json /tmp/cap_backup/google-services.json
           [ -f android/app/src/main/AndroidManifest.xml ] && cp android/app/src/main/AndroidManifest.xml /tmp/cap_backup/AndroidManifest.xml
@@ -50,12 +49,17 @@ jobs:
           rm -rf android
           npx cap add android
 
-      - name: Restore custom files and google-services.json
+      - name: Restore custom files and set appId
         run: |
-          [ -f /tmp/cap_backup/build.gradle ] && cp /tmp/cap_backup/build.gradle android/app/build.gradle
           [ -f /tmp/cap_backup/AndroidManifest.xml ] && cp /tmp/cap_backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           [ -f /tmp/cap_backup/res/xml/file_paths.xml ] && mkdir -p android/app/src/main/res/xml && cp /tmp/cap_backup/res/xml/file_paths.xml android/app/src/main/res/xml/file_paths.xml
           [ -f /tmp/cap_backup/google-services.json ] && cp /tmp/cap_backup/google-services.json android/app/google-services.json
+          python3 -c '
+p = "android/app/build.gradle"
+s = open(p).read()
+s = s.replace("com.example.app", "com.kuryehedef.jeafrid")
+open(p, "w").write(s)
+'
 
       - name: Sync Capacitor
         run: npx cap sync android
