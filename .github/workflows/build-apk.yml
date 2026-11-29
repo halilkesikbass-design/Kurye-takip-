@@ -18,7 +18,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -30,11 +29,16 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          if [ -f package.json ]; then
+            npm install
+          else
+            npm init -y
+          fi
 
       - name: Install Capacitor and background geolocation plugin
         run: |
-          npm install @capgo/background-geolocation --no-save
+          npm install @capacitor/core @capacitor/cli @capgo/background-geolocation --no-save
 
       - name: Add Android platform only if missing
         if: hashFiles('android/app/build.gradle') == ''
