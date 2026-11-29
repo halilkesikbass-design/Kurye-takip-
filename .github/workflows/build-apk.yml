@@ -39,7 +39,7 @@ jobs:
 
       - name: Install Capacitor and background geolocation plugin
         run: |
-          npm install @capacitor/core @capacitor/cli @capgo/background-geolocation --no-save
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capgo/background-geolocation --no-save
 
       - name: Copy google-services.json if present at root
         if: hashFiles('google-services.json') != ''
