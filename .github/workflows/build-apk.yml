@@ -29,7 +29,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Backup existing Android files
+      - name: Backup existing Android and Firebase files
         run: |
           mkdir -p /tmp/cap_backup/res/xml
           [ -f android/app/google-services.json ] && cp android/app/google-services.json /tmp/cap_backup/google-services.json
@@ -49,17 +49,12 @@ jobs:
           rm -rf android
           npx cap add android
 
-      - name: Restore custom files and set appId
+      - name: Restore custom files and set package name
         run: |
           [ -f /tmp/cap_backup/AndroidManifest.xml ] && cp /tmp/cap_backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           [ -f /tmp/cap_backup/res/xml/file_paths.xml ] && mkdir -p android/app/src/main/res/xml && cp /tmp/cap_backup/res/xml/file_paths.xml android/app/src/main/res/xml/file_paths.xml
           [ -f /tmp/cap_backup/google-services.json ] && cp /tmp/cap_backup/google-services.json android/app/google-services.json
-          python3 -c '
-p = "android/app/build.gradle"
-s = open(p).read()
-s = s.replace("com.example.app", "com.kuryehedef.jeafrid")
-open(p, "w").write(s)
-'
+          sed -i 's/com\.example\.app/com.kuryehedef.jeafrid/g' android/app/build.gradle
 
       - name: Sync Capacitor
         run: npx cap sync android
