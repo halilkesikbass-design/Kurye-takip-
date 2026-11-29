@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kurye Takip</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f1f3;--surface:#ffffff;--text:#13161b;--muted:#6b7280;--border:#e3e5ea;--ink1:#0c1b26;--ink2:#1c3b4a;--amber:#f0923e;--amber-ink:#5a3414;--teal:#0f8a7e;--rust:#b3521e;color-scheme:light;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d10;--surface:#171a1f;--text:#eef0f3;--muted:#98a0ab;--border:#272b32;color-scheme:dark;}}
+:root[data-theme="dark"]{--bg:#0b0d10;--surface:#171a1f;--text:#eef0f3;--muted:#98a0ab;--border:#272b32;color-scheme:dark;}
+*{box-sizing:border-box;}
+html,body{height:100%;margin:0;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);}
+h1,.nick,.card-title,.timer,.rank-val{font-family:'Sora',-apple-system,sans-serif;}
+#app{max-width:480px;margin:0 auto;min-height:100%;position:relative;}
+.content{padding-bottom:84px;}
+.auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.auth-card{background:var(--surface);border-radius:20px;padding:32px 24px;width:100%;max-width:360px;box-shadow:0 14px 40px rgba(12,27,38,.12);text-align:center;}
+.logo{font-size:38px;}
+.auth-card h1{margin:10px 0 2px;font-size:21px;font-weight:700;}
+input,select{width:100%;padding:13px 14px;margin:7px 0;border-radius:11px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:15px;}
+.btn-primary,.btn-danger{width:100%;padding:14px;border:none;border-radius:13px;font-size:15px;font-weight:700;margin-top:12px;}
+.btn-primary{background:var(--amber);color:var(--amber-ink);}
+.btn-danger{background:var(--rust);color:#fff;}
+.switch{font-size:13px;color:var(--muted);margin-top:16px;}
+.switch a{color:var(--teal);font-weight:600;cursor:pointer;}
+.topbar{text-align:center;font-weight:700;font-size:15px;padding:14px 0;color:var(--muted);}
+.hero{background:linear-gradient(135deg,var(--ink1),var(--ink2));margin:0 16px 16px;border-radius:20px;padding:22px 20px;color:#fff;}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;}
+.nick{font-size:21px;font-weight:700;}
+.icon-btn{background:rgba(255,255,255,.14);border:none;color:#fff;border-radius:10px;width:34px;height:34px;font-size:15px;}
+.shift-box{text-align:center;margin-top:20px;}
+.timer{font-size:17px;font-weight:700;margin:6px 0 2px;color:var(--amber);}
+.hero .muted{color:rgba(255,255,255,.72);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px;margin:0 16px 16px;}
+.card-title{font-weight:700;font-size:15px;margin-bottom:10px;}
+.card-title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.card-title-row a{font-size:13px;color:var(--teal);cursor:pointer;font-weight:600;}
+.muted{color:var(--muted);font-size:13px;}
+.goal-row{display:flex;justify-content:space-between;font-size:13px;margin:8px 0 4px;}
+.bar{height:7px;background:var(--bg);border-radius:6px;overflow:hidden;}
+.bar-fill{height:100%;background:var(--amber);}
+.bar-fill.accent{background:var(--teal);}
+.rank-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border);}
+.rank-row:first-child{border-top:none;}
+.rank-row.me{background:rgba(15,138,126,.08);margin:0 -10px;padding:10px;border-radius:10px;border-top:none;}
+.rank-num{width:20px;color:var(--muted);font-weight:700;font-size:14px;}
+.rank-info{flex:1;}
+.rank-nick{font-size:14px;font-weight:600;}
+.rank-sub{font-size:12px;color:var(--muted);}
+.rank-val{font-size:14px;font-weight:700;}
+label{display:block;font-size:12px;color:var(--muted);margin-top:10px;}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);margin-top:12px;}
+.chk input{width:auto;margin:0;}
+hr{border:none;border-top:1px solid var(--border);margin:16px 0;}
+.sum-row{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;}
+.sum-row.net{font-weight:700;font-size:16px;border-top:1px solid var(--border);margin-top:6px;padding-top:12px;color:var(--teal);}
+.navbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:var(--surface);border-top:1px solid var(--border);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0));}
+.navbar button{flex:1;background:none;border:none;color:var(--muted);font-size:11px;padding:4px;}
+.navbar button.nav-on{color:var(--teal);font-weight:700;}
+.row2{display:flex;gap:8px;}
+.row2 input{flex:2;}
+.row2 select{flex:1;width:auto;border-radius:11px;border:1px solid var(--border);background:var(--bg);color:var(--text);padding:0 8px;font-size:14px;}
+.warn-card{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(240,146,62,.15);border:1px solid var(--amber);border-radius:14px;padding:12px 14px;margin:0 16px 16px;font-size:13px;color:var(--text);}
+.warn-card button{background:var(--amber);color:var(--amber-ink);border:none;border-radius:9px;padding:7px 12px;font-weight:700;font-size:12px;white-space:nowrap;flex-shrink:0;}
+.hero-stats{display:flex;justify-content:space-around;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.15);}
+.hero-stats div{text-align:center;}
+.hero-stat-val{display:block;font-size:17px;font-weight:700;font-family:'Sora',-apple-system,sans-serif;}
+.hero-stat-label{font-size:11px;color:rgba(255,255,255,.7);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:14px;}
+.cal-head{font-size:11px;color:var(--muted);text-align:center;font-weight:600;padding-bottom:2px;}
+.cal-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:13px;cursor:pointer;}
+.cal-cell.empty{cursor:default;}
+.cal-cell.has-log{background:rgba(15,138,126,.14);font-weight:700;color:var(--teal);}
+.cal-cell.sel{background:var(--teal);color:#fff;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// --- Firebase plugin references (available once this runs inside the Capacitor native shell) ---
+const Auth = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseAuthentication;
+const DB   = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.FirebaseFirestore;
+const LN   = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+const BG   = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.BackgroundGeolocation;
+
+function defaultSettings(){
+  return {fuelPerKm:3, monthlyDeduction:{value:500,mode:'tl'}, otherExpenses:{value:0,mode:'tl'}, invoiced:false, maintenanceKmInterval:3000, goalPackages:300, goalEarnings:15000};
+}
+
+let state = {
+  loggedIn:false, user:null, authMode:'login', pendingProfile:null,
+  shiftActive:false, shiftStart:null, pendingHours:0, shiftKm:0, pendingKm:0,
+  logs:[], tab:'home', kmSinceMaintenance:0, maintenanceLogs:[], weeklyEarnings:{},
+  leaderboardRows:[], summaryMonth: curMonth(), summarySelectedDay:null,
+  settings: defaultSettings()
+};
+
+function fmt(n){ return Math.round(n||0).toLocaleString('tr-TR')+' TL'; }
+function localDateStr(d){ const x=new Date(d); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function todayStr(){ return localDateStr(new Date()); }
+function curMonth(){ return todayStr().slice(0,7); }
+function monthLogs(){ return state.logs.filter(l=>l.date.slice(0,7)===curMonth()); }
+function weekKeyFor(d){
+  const date=new Date(d); const day=date.getDay();
+  const diff=(day===0?-6:1-day);
+  const monday=new Date(date); monday.setDate(date.getDate()+diff);
+  return localDateStr(monday);
+}
+function lastWeekKey(){ const d=new Date(weekKeyFor(new Date())+'T00:00:00'); d.setDate(d.getDate()-7); return localDateStr(d); }
+function pendingWeek(){
+  const lw=lastWeekKey(), cw=weekKeyFor(new Date());
+  if(!state.weeklyEarnings[lw]) return lw;
+  if(new Date().getDay()===0 && !state.weeklyEarnings[cw]) return cw;
+  return null;
+}
+function monthWeeklyEarnings(){
+  const cm=curMonth();
+  return Object.keys(state.weeklyEarnings||{}).filter(wk=>wk.slice(0,7)===cm).reduce((a,wk)=>a+Number(state.weeklyEarnings[wk]||0),0);
+}
+function monthlyGrossEarnings(){
+  const ml=monthLogs();
+  const tips=ml.reduce((a,l)=>a+Number(l.tip||0),0);
+  if(state.user && state.user.payType==='weekly') return monthWeeklyEarnings()+tips;
+  return ml.reduce((a,l)=>a+Number(l.earnings||0),0)+tips;
+}
+function rankRow(r,i){
+  return `<div class="rank-row ${r.me?'me':''}"><span class="rank-num">${i+1}</span><div class="rank-info"><div class="rank-nick">${r.nickname}</div><div class="rank-sub">${r.packages} paket</div></div><span class="rank-val">${fmt(r.earnings)}</span></div>`;
+}
+function leaderboardData(){ return state.leaderboardRows; }
+
+// --- Otomatik km takibi (GPS) ---
+let lastFix=null;
+const MAX_ACCURACY_M=50;       // bu metreden daha belirsiz sinyaller atlanır
+const MAX_PLAUSIBLE_KMH=150;   // bu hızdan "hızlı" sıçramalar GPS hatası sayılır
+
+function haversineKm(lat1,lon1,lat2,lon2){
+  const R=6371;
+  const toRad=d=>d*Math.PI/180;
+  const dLat=toRad(lat2-lat1), dLon=toRad(lon2-lon1);
+  const a=Math.sin(dLat/2)**2 + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+async function handleLocationDenied(message){
+  alert(message);
+  if(BG){ try{ await BG.openSettings(); }catch(e){ console.error(e); } }
+}
+// NOT: requestPermissions()'ın tam dönüş şekli kurulumdan sonra node_modules içindeki
+// .d.ts dosyasından teyit edilebilir; burada asıl ret kontrolü, dokümante edilen
+// CallbackError.code alanı üzerinden (aşağıda) yapılıyor.
+function onLocation(location, error){
+  if(error){
+    if(error.code==='PERMISSION_DENIED' || /permission/i.test(error.message||'')) handleLocationDenied('Konum izni reddedildi. Otomatik km takibi için ayarlardan izin vermen gerekiyor.');
+    else console.error('Konum hatası', error);
+    return;
+  }
+  if(!location) return;
+  if(location.accuracy!=null && location.accuracy>MAX_ACCURACY_M) return; // düşük doğruluk, atla
+  if(lastFix){
+    const segKm=haversineKm(lastFix.lat,lastFix.lon,location.latitude,location.longitude);
+    const dtH=Math.max(((location.time||Date.now())-lastFix.time)/3600000, 1/3600);
+    if(segKm/dtH > MAX_PLAUSIBLE_KMH) return; // muhtemel GPS sıçraması, atla (lastFix değişmez)
+    state.shiftKm=(state.shiftKm||0)+segKm;
+    if(state.loggedIn && state.tab==='home') render();
+  }
+  lastFix={lat:location.latitude, lon:location.longitude, time:location.time||Date.now()};
+}
+async function startLocationTracking(){
+  if(!BG){ console.error('BackgroundGeolocation eklentisi yok (sadece native uygulamada çalışır).'); return; }
+  lastFix=null;
+  try{ await BG.requestPermissions({permissions:['location','backgroundLocation','notification']}); }catch(e){}
+  try{
+    await BG.start({
+      backgroundMessage:'Mesain boyunca km hesaplamak için konumun kullanılıyor',
+      backgroundTitle:'Kurye Takip aktif',
+      requestPermissions:true,
+      stale:false,
+      distanceFilter:15
+    }, onLocation);
+  }catch(e){ await handleLocationDenied('Konum takibi başlatılamadı: '+(e.message||e)); }
+}
+async function stopLocationTracking(){
+  if(!BG) return;
+  try{ await BG.stop(); }catch(e){ console.error(e); }
+}
+
+// --- Firestore sync ---
+async function updateLeaderboardDoc(){
+  if(!state.user || !DB) return;
+  const packages=monthLogs().reduce((a,l)=>a+Number(l.packages||0),0);
+  const earnings=monthlyGrossEarnings();
+  try{
+    await DB.setDocument({reference:`leaderboard/${state.user.uid}`, data:{nickname:state.user.nickname, month:curMonth(), payType:state.user.payType||'fixed', packages, earnings}});
+  }catch(e){ console.error('Sıralama güncellenemedi', e); }
+}
+async function refreshLeaderboard(){
+  if(!DB){ state.leaderboardRows=[]; return; }
+  const pt=(state.user && state.user.payType)||'fixed';
+  try{
+    const res=await DB.getCollection({
+      reference:'leaderboard',
+      compositeFilter:{type:'and', queryConstraints:[
+        {type:'where', fieldPath:'month', opStr:'==', value:curMonth()},
+        {type:'where', fieldPath:'payType', opStr:'==', value:pt}
+      ]}
+    });
+    const snaps=res.snapshots||[];
+    state.leaderboardRows=snaps.map(s=>({nickname:s.data.nickname, packages:s.data.packages||0, earnings:s.data.earnings||0, me: state.user && s.id===state.user.uid}));
+  }catch(e){ console.error('Sıralama alınamadı', e); state.leaderboardRows=[]; }
+}
+
+async function ensureWeeklyReminder(){
+  if(!LN || !state.user || state.user.payType!=='weekly') return;
+  try{
+    await LN.requestPermissions();
+    await LN.schedule({notifications:[{
+      title:'Haftalık kazanç zamanı',
+      body:'Bugün pazar — bu haftanın kazancını girmeyi unutma!',
+      id:1001,
+      schedule:{on:{weekday:1, hour:18, minute:0}, allowWhileIdle:true}
+    }]});
+  }catch(e){ console.error('Bildirim kurulamadı', e); }
+}
+
+// NOT: getDocument'in tam dönüş şekli (örn. res.snapshot.data) plugin sürümüne göre
+// küçük farklılık gösterebilir; bir hata alırsan @capacitor-firebase/firestore'un
+// güncel API referansına bakıp bu satırı ona göre düzelt.
+async function hydrate(){
+  if(!DB || !state.user) return;
+  try{
+    const docRes=await DB.getDocument({reference:`users/${state.user.uid}`});
+    const profile=(docRes && docRes.snapshot && docRes.snapshot.data) || {};
+    state.user={...state.user, ...profile};
+    state.settings = profile.settings || defaultSettings();
+    state.kmSinceMaintenance = profile.kmSinceMaintenance || 0;
+    state.shiftActive = profile.shiftActive || false;
+    state.shiftStart = profile.shiftStart || null;
+
+    const logsRes=await DB.getCollection({reference:`users/${state.user.uid}/logs`});
+    state.logs=(logsRes.snapshots||[]).map(s=>s.data);
+
+    const weRes=await DB.getCollection({reference:`users/${state.user.uid}/weeklyEarnings`});
+    state.weeklyEarnings={};
+    (weRes.snapshots||[]).forEach(s=>{ state.weeklyEarnings[s.id]=s.data.amount; });
+
+    const maintRes=await DB.getCollection({reference:`users/${state.user.uid}/maintenance`});
+    state.maintenanceLogs=(maintRes.snapshots||[]).map(s=>s.data);
+  }catch(e){ console.error('Veri alınamadı', e); }
+  await refreshLeaderboard();
+  await ensureWeeklyReminder();
+}
+
+function render(){ document.getElementById('app').innerHTML = state.loggedIn ? renderShell() : renderAuth(); }
+
+function renderAuth(){
+  const m=state.authMode;
+  if(m==='verify'){
+    return `<div class="auth-wrap"><div class="auth-card">
+      <div class="logo">📧</div><h1>E-posta Doğrulama</h1>
+      <p class="muted">${(state.pendingProfile&&state.pendingProfile.email)||''} adresine bir doğrulama linki gönderildi. Linke tıkladıktan sonra aşağıya bas.</p>
+      <button class="btn-primary" onclick="checkVerified()">Doğruladım, Devam Et</button>
+      <p class="switch"><a onclick="resendVerification()">Linki Tekrar Gönder</a></p>
+      <p class="switch"><a onclick="cancelVerify()">Vazgeç</a></p>
+    </div></div>`;
+  }
+  return `<div class="auth-wrap"><div class="auth-card">
+    <div class="logo">🛵</div><h1>Kurye Takip</h1>
+    <p class="muted">${m==='login'?'Hesabına giriş yap':'Yeni hesap oluştur'}</p>
+    ${m==='login'?`
+      <input id="a_email" type="email" placeholder="E-posta">
+      <input id="a_pass" type="password" placeholder="Şifre">
+      <button class="btn-primary" onclick="doLogin()">Giriş Yap</button>
+      <p class="switch">Hesabın yok mu? <a onclick="switchAuth('register')">Kayıt Ol</a></p>
+    `:`
+      <input id="r_name" placeholder="İsim">
+      <input id="r_surname" placeholder="Soyisim">
+      <input id="r_phone" type="tel" placeholder="Telefon Numarası">
+      <input id="r_email" type="email" placeholder="E-posta">
+      <input id="r_nick" placeholder="Takma Ad">
+      <input id="r_pass" type="password" placeholder="Şifre">
+      <select id="r_paytype"><option value="fixed">Sabit Paket Başı</option><option value="weekly">Haftalık Bonus</option></select>
+      <button class="btn-primary" onclick="doRegister()">Kayıt Ol</button>
+      <p class="switch">Zaten hesabın var mı? <a onclick="switchAuth('login')">Giriş Yap</a></p>
+    `}
+  </div></div>`;
+}
+function switchAuth(m){ state.authMode=m; render(); }
+
+async function doRegister(){
+  const v=id=>document.getElementById(id).value.trim();
+  const name=v('r_name'), surname=v('r_surname'), phone=v('r_phone'), email=v('r_email'), nick=v('r_nick'), pass=document.getElementById('r_pass').value;
+  const payType=document.getElementById('r_paytype').value;
+  if(!name||!surname||!phone||!email||!nick||!pass){ alert('Lütfen tüm alanları doldurun.'); return; }
+  if(!Auth||!DB){ alert('Firebase eklentileri bulunamadı. Bu sayfa sadece gerçek Android uygulaması içinde çalışır.'); return; }
+  try{
+    const {user}=await Auth.createUserWithEmailAndPassword({email, password:pass});
+    // Profili HEMEN kaydediyoruz (doğrulama tamamlanmasa da) ki bilgiler kaybolmasın
+    await DB.setDocument({reference:`users/${user.uid}`, data:{name,surname,phone,email,nickname:nick,payType,kmSinceMaintenance:0,settings:defaultSettings()}, merge:true});
+    await Auth.sendEmailVerification();
+    state.pendingProfile={uid:user.uid,email};
+    state.authMode='verify'; render();
+  }catch(e){ alert('Kayıt hatası: '+(e.message||e)); }
+}
+async function checkVerified(){
+  try{
+    try{ await Auth.getIdToken({forceRefresh:true}); }catch(e){} // sunucudan güncel durumu çeker
+    const {user}=await Auth.getCurrentUser();
+    if(user && user.emailVerified){
+      state.user={uid:user.uid,email:user.email};
+      state.pendingProfile=null; state.loggedIn=true;
+      await hydrate();
+      state.tab='home'; render();
+    } else alert('Henüz doğrulanmamış görünüyor. Mailindeki linke tıkladıktan sonra tekrar dene.');
+  }catch(e){ alert('Hata: '+(e.message||e)); }
+}
+async function resendVerification(){
+  try{ await Auth.sendEmailVerification(); alert('Doğrulama linki tekrar gönderildi.'); }
+  catch(e){ alert('Hata: '+(e.message||e)); }
+}
+async function cancelVerify(){
+  try{ await Auth.signOut(); }catch(e){}
+  state.pendingProfile=null; state.authMode='login'; render();
+}
+async function doLogin(){
+  const email=document.getElementById('a_email').value.trim();
+  const pass=document.getElementById('a_pass').value;
+  if(!email||!pass){ alert('E-posta ve şifre gerekli.'); return; }
+  if(!Auth||!DB){ alert('Firebase eklentileri bulunamadı. Bu sayfa sadece gerçek Android uygulaması içinde çalışır.'); return; }
+  try{
+    const {user}=await Auth.signInWithEmailAndPassword({email,password:pass});
+    if(!user.emailVerified){ state.pendingProfile={uid:user.uid,email:user.email}; state.authMode='verify'; render(); return; }
+    state.user={uid:user.uid,email:user.email};
+    state.loggedIn=true;
+    await hydrate();
+    render();
+  }catch(e){ alert('Giriş hatası: '+(e.message||e)); }
+}
+async function logout(){
+  try{ await Auth.signOut(); }catch(e){}
+  state={loggedIn:false, user:null, authMode:'login', pendingProfile:null, shiftActive:false, shiftStart:null, pendingHours:0, shiftKm:0, pendingKm:0,
+    logs:[], tab:'home', kmSinceMaintenance:0, maintenanceLogs:[], weeklyEarnings:{}, leaderboardRows:[], settings:defaultSettings()};
+  lastFix=null;
+  render();
+}
+
+function renderShell(){
+  const views={home:renderHome, summary:renderMonthlySummary, leaderboard:renderLeaderboard, settings:renderSettings, dayend:renderDayEnd, maintenance:renderMaintenance, weeklyEarnings:renderWeeklyEarnings};
+  return `<div class="topbar">Kurye Takip</div>
+  <div class="content">${views[state.tab]()}</div>
+  <div class="navbar">
+    <button class="${state.tab==='home'?'nav-on':''}" onclick="goTab('home')">🏠<br>Ana Sayfa</button>
+    <button class="${state.tab==='summary'?'nav-on':''}" onclick="goTab('summary')">📅<br>Özet</button>
+    <button class="${state.tab==='leaderboard'?'nav-on':''}" onclick="goTab('leaderboard')">🏆<br>Sıralama</button>
+    <button class="${state.tab==='settings'?'nav-on':''}" onclick="goTab('settings')">⚙️<br>Ayarlar</button>
+  </div>`;
+}
+function goTab(t){ state.tab=t; render(); if(t==='leaderboard') refreshLeaderboard().then(render); }
+
+function renderHome(){
+  const u=state.user, ml=monthLogs(), g=state.settings;
+  const mp=ml.reduce((s,l)=>s+Number(l.packages||0),0);
+  const mkm=ml.reduce((s,l)=>s+Number(l.km||0),0);
+  const mh=ml.reduce((s,l)=>s+Number(l.hours||0),0);
+  const me=monthlyGrossEarnings();
+  const pkgPct=Math.min(100,Math.round(mp/(g.goalPackages||1)*100));
+  const earnPct=Math.min(100,Math.round(me/(g.goalEarnings||1)*100));
+  const top3=leaderboardData().slice().sort((a,b)=>b.earnings-a.earnings).slice(0,3);
+  const maintDue=(state.kmSinceMaintenance||0)>=(g.maintenanceKmInterval||99999);
+  const pw=(u.payType==='weekly')?pendingWeek():null;
+  const pwOverdue=pw && pw===lastWeekKey();
+  return `${maintDue?`<div class="warn-card"><span>🔧 Bakım zamanı — son bakımdan bu yana ${state.kmSinceMaintenance} km yaptın.</span><button onclick="goTab('maintenance')">Gider Gir</button></div>`:''}
+  ${pw?`<div class="warn-card"><span>${pwOverdue?'⚠️ Geçen haftanın kazancı eksik, lütfen gir.':'💰 Bugün pazar — bu haftanın kazancını girme zamanı!'}</span><button onclick="goTab('weeklyEarnings')">Gir</button></div>`:''}
+  <div class="hero"><div class="hero-top"><div><div class="muted">Hoş geldin,</div><div class="nick">${(u&&u.nickname)||''}</div></div><button class="icon-btn" onclick="logout()">⏻</button></div>
+  <div class="shift-box">${state.shiftActive?`
+    <div class="muted">Mesai başlangıcı: ${new Date(state.shiftStart).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}</div>
+    <div class="timer">Mesai aktif · ${(state.shiftKm||0).toFixed(1)} km</div>
+    <button class="btn-danger" onclick="endShift()">İşi Bitir</button>
+  `:`
+    <div class="muted">Bugün henüz başlamadın</div>
+    <button class="btn-primary" onclick="startShift()">İşe Başla</button>
+  `}</div>
+  <div class="hero-stats">
+    <div><span class="hero-stat-val">${mkm}</span><span class="hero-stat-label">km</span></div>
+    <div><span class="hero-stat-val">${mp}</span><span class="hero-stat-label">paket</span></div>
+    <div><span class="hero-stat-val">${mh.toFixed(1)}</span><span class="hero-stat-label">saat</span></div>
+  </div>
+  </div>
+  <div class="card"><div class="card-title">Bu Ayki Hedeflerin</div>
+    <div class="goal-row"><span>Paket</span><span>${mp} / ${g.goalPackages}</span></div><div class="bar"><div class="bar-fill" style="width:${pkgPct}%"></div></div>
+    <div class="goal-row"><span>Kazanç</span><span>${fmt(me)} / ${fmt(g.goalEarnings)}</span></div><div class="bar"><div class="bar-fill accent" style="width:${earnPct}%"></div></div>
+  </div>
+  <div class="card"><div class="card-title-row"><span class="card-title">Sıralama</span><a onclick="goTab('leaderboard')">Tümünü Gör ></a></div>${top3.map(rankRow).join('')}</div>`;
+}
+
+async function startShift(){
+  const onay = BG ? confirm('Mesain boyunca kat ettiğin km’yi otomatik hesaplamak için, uygulama arka plandayken bile konumunu kullanacağız. Bu veri sadece senin hesabında saklanır. Devam edilsin mi?') : true;
+  if(!onay) return;
+  state.shiftActive=true; state.shiftStart=Date.now(); state.shiftKm=0; render();
+  if(state.user && DB) DB.setDocument({reference:`users/${state.user.uid}`, data:{shiftActive:true, shiftStart:state.shiftStart}, merge:true}).catch(e=>console.error(e));
+  await startLocationTracking();
+}
+async function endShift(){
+  await stopLocationTracking();
+  state.pendingHours=((Date.now()-state.shiftStart)/3600000).toFixed(1);
+  state.pendingKm=Math.round((state.shiftKm||0)*10)/10;
+  state.shiftActive=false; state.tab='dayend'; render();
+  if(state.user && DB) DB.setDocument({reference:`users/${state.user.uid}`, data:{shiftActive:false}, merge:true}).catch(e=>console.error(e));
+}
+
+function renderDayEnd(){
+  const isWeekly=state.user.payType==='weekly';
+  return `<div class="card"><div class="card-title">Gün Sonu Bilgileri</div>
+  <p class="muted">Çalışma süresi ve km otomatik hesaplandı:</p>
+  <div class="sum-row"><span>Çalışma Süresi</span><span><b>${state.pendingHours} saat</b></span></div>
+  <div class="sum-row"><span>Katedilen Mesafe</span><span><b>${state.pendingKm||0} km</b></span></div>
+  <label>Paket Sayısı</label><input id="d_pk" type="number" placeholder="örn. 24">
+  ${isWeekly?'':'<label>Kazanç Tutarı (TL)</label><input id="d_earn" type="number" placeholder="örn. 850">'}
+  <label>Bahşiş (TL)</label><input id="d_tip" type="number" placeholder="örn. 50">
+  <label>Yiyecek İçecek Gideri (opsiyonel, TL)</label><input id="d_food" type="number" placeholder="örn. 60">
+  <button class="btn-primary" onclick="saveDayEnd()">Kaydet</button></div>`;
+}
+async function saveDayEnd(){
+  const n=id=>Number((document.getElementById(id)||{}).value)||0;
+  const km=state.pendingKm||0;
+  const entry={date:todayStr(), km, hours:Number(state.pendingHours), packages:n('d_pk'), earnings:n('d_earn'), tip:n('d_tip'), food:n('d_food')};
+  state.logs.push(entry);
+  state.kmSinceMaintenance=(state.kmSinceMaintenance||0)+km;
+  state.tab='home'; render();
+  if(!state.user||!DB) return;
+  try{
+    await DB.addDocument({reference:`users/${state.user.uid}/logs`, data:entry});
+    await DB.setDocument({reference:`users/${state.user.uid}`, data:{kmSinceMaintenance:state.kmSinceMaintenance}, merge:true});
+    await updateLeaderboardDoc();
+  }catch(e){ console.error('Kayıt gönderilemedi', e); }
+}
+function renderMaintenance(){
+  return `<div class="card"><div class="card-title">Bakım Gideri</div>
+  <p class="muted">Son bakımdan bu yana ${state.kmSinceMaintenance} km yapıldı.</p>
+  <label>Bakım Gideri (TL)</label><input id="m_cost" type="number" placeholder="örn. 1200">
+  <button class="btn-primary" onclick="saveMaintenance()">Kaydet ve Sayacı Sıfırla</button>
+  </div>`;
+}
+async function saveMaintenance(){
+  const cost=Number(document.getElementById('m_cost').value)||0;
+  state.maintenanceLogs.push({date:todayStr(), cost});
+  state.kmSinceMaintenance=0;
+  state.tab='home'; render();
+  if(!state.user||!DB) return;
+  try{
+    await DB.addDocument({reference:`users/${state.user.uid}/maintenance`, data:{date:todayStr(),cost}});
+    await DB.setDocument({reference:`users/${state.user.uid}`, data:{kmSinceMaintenance:0}, merge:true});
+  }catch(e){ console.error(e); }
+}
+function renderWeeklyEarnings(){
+  const wk=pendingWeek()||weekKeyFor(new Date());
+  const d=new Date(wk+'T00:00:00'); const endD=new Date(d); endD.setDate(d.getDate()+6);
+  return `<div class="card"><div class="card-title">Haftalık Kazanç</div>
+  <p class="muted">${d.toLocaleDateString('tr-TR')} - ${endD.toLocaleDateString('tr-TR')} haftası için bonus kazancını gir.</p>
+  <label>Kazanç Tutarı (TL)</label><input id="w_earn" type="number" placeholder="örn. 4500">
+  <button class="btn-primary" onclick="saveWeeklyEarnings('${wk}')">Kaydet</button>
+  </div>`;
+}
+async function saveWeeklyEarnings(wk){
+  const amt=Number(document.getElementById('w_earn').value)||0;
+  state.weeklyEarnings[wk]=amt;
+  state.tab='home'; render();
+  if(!state.user||!DB) return;
+  try{
+    await DB.setDocument({reference:`users/${state.user.uid}/weeklyEarnings/${wk}`, data:{amount:amt}});
+    await updateLeaderboardDoc();
+  }catch(e){ console.error(e); }
+}
+
+function renderMonthlySummary(){
+  const ym = state.summaryMonth || curMonth();
+  const [y,m] = ym.split('-').map(Number);
+  const dim = new Date(y, m, 0).getDate();
+  const fw = new Date(y, m-1, 1).getDay();
+  const offset = fw===0?6:fw-1;
+  const viewLogs = state.logs.filter(l=>l.date.slice(0,7)===ym);
+  const totalKm = viewLogs.reduce((a,l)=>a+Number(l.km||0),0);
+  const totalHours = viewLogs.reduce((a,l)=>a+Number(l.hours||0),0);
+  const totalPk = viewLogs.reduce((a,l)=>a+Number(l.packages||0),0);
+  const daysWithLogs = new Set(viewLogs.map(l=>l.date));
+  const monthLabel = new Date(y,m-1,1).toLocaleDateString('tr-TR',{month:'long',year:'numeric'});
+
+  let cells='';
+  for(let i=0;i<offset;i++) cells+='<div class="cal-cell empty"></div>';
+  for(let d=1; d<=dim; d++){
+    const ds = `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const has = daysWithLogs.has(ds);
+    const sel = state.summarySelectedDay===ds;
+    cells += `<div class="cal-cell ${has?'has-log':''} ${sel?'sel':''}" onclick="selectSummaryDay('${ds}')">${d}</div>`;
+  }
+
+  let detail='';
+  if(state.summarySelectedDay){
+    const dayLogs = state.logs.filter(l=>l.date===state.summarySelectedDay);
+    const dLabel=new Date(state.summarySelectedDay+'T00:00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
+    if(dayLogs.length){
+      detail = `<div class="card"><div class="card-title">${dLabel}</div>` + dayLogs.map(l=>`
+        <div class="sum-row"><span>KM</span><span>${l.km||0} km</span></div>
+        <div class="sum-row"><span>Çalışma Süresi</span><span>${Number(l.hours||0).toFixed(1)} sa</span></div>
+        <div class="sum-row"><span>Paket</span><span>${l.packages||0}</span></div>
+        ${l.earnings?`<div class="sum-row"><span>Kazanç</span><span>${fmt(l.earnings)}</span></div>`:''}
+        <div class="sum-row"><span>Bahşiş</span><span>${fmt(l.tip||0)}</span></div>
+        <div class="sum-row"><span>Yiyecek İçecek</span><span>${fmt(l.food||0)}</span></div>
+        <hr>`).join('') + `</div>`;
+    } else {
+      detail = `<div class="card"><div class="card-title">${dLabel}</div><p class="muted">Bu günde kayıt yok.</p></div>`;
+    }
+  }
+
+  return `<div class="card">
+    <div class="card-title-row">
+      <a onclick="changeSummaryMonth(-1)">‹ Önceki</a>
+      <span class="card-title">${monthLabel}</span>
+      <a onclick="changeSummaryMonth(1)">Sonraki ›</a>
+    </div>
+    <div class="sum-row"><span>Toplam KM</span><span>${totalKm} km</span></div>
+    <div class="sum-row"><span>Toplam Çalışma Saati</span><span>${totalHours.toFixed(1)} sa</span></div>
+    <div class="sum-row"><span>Toplam Paket</span><span>${totalPk}</span></div>
+    <div class="cal-grid">
+      <div class="cal-head">Pt</div><div class="cal-head">Sa</div><div class="cal-head">Ça</div><div class="cal-head">Pe</div><div class="cal-head">Cu</div><div class="cal-head">Ct</div><div class="cal-head">Pz</div>
+      ${cells}
+    </div>
+  </div>
+  ${detail}`;
+}
+function changeSummaryMonth(delta){
+  const ym = state.summaryMonth || curMonth();
+  const [y,m]=ym.split('-').map(Number);
+  const d=new Date(y, m-1+delta, 1);
+  state.summaryMonth = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  state.summarySelectedDay=null;
+  render();
+}
+function selectSummaryDay(ds){
+  state.summarySelectedDay = (state.summarySelectedDay===ds)? null : ds;
+  render();
+}
+function renderLeaderboard(){
+  const data=leaderboardData().slice().sort((a,b)=>b.earnings-a.earnings);
+  const groupLabel=(state.user && state.user.payType==='weekly')?'Haftalık Bonus Kuryeleri':'Sabit Paket Kuryeleri';
+  return `<div class="card"><div class="card-title-row"><span class="card-title">Aylık Sıralama</span><a onclick="refreshLeaderboard().then(render)">Yenile</a></div>
+  <p class="muted" style="margin-top:-6px">${groupLabel} · her ay başında sıfırlanır</p>
+  ${data.length? data.map(rankRow).join('') : '<p class="muted">Henüz veri yok.</p>'}</div>`;
+}
+
+function renderSettings(){
+  const s=state.settings, ml=monthLogs();
+  const totalKm=ml.reduce((a,l)=>a+Number(l.km||0),0);
+  const totalHours=ml.reduce((a,l)=>a+Number(l.hours||0),0);
+  const totalPk=ml.reduce((a,l)=>a+Number(l.packages||0),0);
+  const totalFood=ml.reduce((a,l)=>a+Number(l.food||0),0);
+  const maintCost=state.maintenanceLogs.filter(x=>x.date.slice(0,7)===curMonth()).reduce((a,x)=>a+Number(x.cost||0),0);
+  const gross=monthlyGrossEarnings();
+  const vatAdd=s.invoiced? gross*0.20:0;
+  const grossFinal=gross+vatAdd;
+  const fuelCost=totalKm*s.fuelPerKm;
+  const deductAmt=d=> d.mode==='percent'? grossFinal*(Number(d.value)||0)/100 : Number(d.value)||0;
+  const fixedDeduct=deductAmt(s.monthlyDeduction), otherDeduct=deductAmt(s.otherExpenses);
+  const net=grossFinal-fuelCost-fixedDeduct-otherDeduct-maintCost-totalFood;
+  const modeSelect=(key)=>`<select onchange="updDeduct('${key}','mode',this.value)"><option value="tl" ${s[key].mode==='tl'?'selected':''}>TL</option><option value="percent" ${s[key].mode==='percent'?'selected':''}>%</option></select>`;
+  return `<div class="card"><div class="card-title">Gider Ayarları</div>
+  <label>KM Başı Yakıt Ücreti (TL)</label><input type="number" value="${s.fuelPerKm}" onchange="updSetting('fuelPerKm',this.value)">
+  <label>Bakım Uyarı Aralığı (km)</label><input type="number" value="${s.maintenanceKmInterval}" onchange="updSetting('maintenanceKmInterval',this.value)">
+  <label>Sabit Aylık Kesinti</label>
+  <div class="row2"><input type="number" value="${s.monthlyDeduction.value}" onchange="updDeduct('monthlyDeduction','value',this.value)">${modeSelect('monthlyDeduction')}</div>
+  <label>Diğer Giderler</label>
+  <div class="row2"><input type="number" value="${s.otherExpenses.value}" onchange="updDeduct('otherExpenses','value',this.value)">${modeSelect('otherExpenses')}</div>
+  <label class="chk"><input type="checkbox" ${s.invoiced?'checked':''} onchange="updSetting('invoiced',this.checked,1)"> Faturalı çalışıyorum (+%20 ekle)</label>
+  <hr>
+  <div class="card-title">Aylık Hedefler</div>
+  <label>Paket Hedefi</label><input type="number" value="${s.goalPackages}" onchange="updSetting('goalPackages',this.value)">
+  <label>Kazanç Hedefi (TL)</label><input type="number" value="${s.goalEarnings}" onchange="updSetting('goalEarnings',this.value)">
+  </div>
+  <div class="card"><div class="card-title">Ay Sonu Özet</div>
+  <div class="sum-row"><span>Toplam KM</span><span>${totalKm} km</span></div>
+  <div class="sum-row"><span>Toplam Çalışma Saati</span><span>${totalHours.toFixed(1)} sa</span></div>
+  <div class="sum-row"><span>Toplam Paket</span><span>${totalPk}</span></div>
+  <div class="sum-row"><span>Brüt Kazanç (+Bahşiş)</span><span>${fmt(gross)}</span></div>
+  ${s.invoiced?`<div class="sum-row"><span>%20 Ekleme</span><span>+${fmt(vatAdd)}</span></div>`:''}
+  <div class="sum-row"><span>Yakıt Gideri</span><span>-${fmt(fuelCost)}</span></div>
+  <div class="sum-row"><span>Sabit Kesinti</span><span>-${fmt(fixedDeduct)}</span></div>
+  <div class="sum-row"><span>Diğer Giderler</span><span>-${fmt(otherDeduct)}</span></div>
+  <div class="sum-row"><span>Bakım Gideri</span><span>-${fmt(maintCost)}</span></div>
+  <div class="sum-row"><span>Yiyecek İçecek</span><span>-${fmt(totalFood)}</span></div>
+  <div class="sum-row net"><span>Sana Kalan</span><span>${fmt(net)}</span></div>
+  </div>`;
+}
+function updSetting(k,v,isBool){ state.settings[k]= isBool? !!v : Number(v); render(); syncSettings(); }
+function updDeduct(key,field,val){ state.settings[key][field]= field==='mode'? val : Number(val); render(); syncSettings(); }
+function syncSettings(){ if(state.user && DB) DB.setDocument({reference:`users/${state.user.uid}`, data:{settings:state.settings}, merge:true}).catch(e=>console.error(e)); }
+
+async function initApp(){
+  document.getElementById('app').innerHTML='<div class="auth-wrap"><div class="muted">Yükleniyor...</div></div>';
+  try{
+    if(Auth){
+      const {user}=await Auth.getCurrentUser();
+      if(user && user.emailVerified){
+        state.user={uid:user.uid,email:user.email};
+        state.loggedIn=true;
+        await hydrate();
+      }
+    }
+  }catch(e){ console.error(e); }
+  render();
+}
+initApp();
+</script>
+</body>
+</html>
