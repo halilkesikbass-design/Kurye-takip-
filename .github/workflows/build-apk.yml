@@ -42,7 +42,8 @@ jobs:
           if [ ! -f package.json ]; then
             npm init -y
           fi
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capgo/background-geolocation @capacitor/local-notifications @capacitor-firebase/authentication @capacitor-firebase/firestore --no-save
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capgo/background-geolocation @capacitor/local-notifications @capacitor-firebase/authentication @capacitor-firebase/firestore
+          cat package.json
 
       - name: Generate fresh Android project with gradlew
         run: |
