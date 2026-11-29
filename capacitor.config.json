@@ -1,0 +1,8 @@
+{
+  "appId": "com.kuryehedef.jeafrid",
+  "appName": "Kurye Hedef",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

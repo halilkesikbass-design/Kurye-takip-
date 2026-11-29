@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "122066083613",
+    "firebase_url": "https://kurye-hedef-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "kurye-hedef",
+    "storage_bucket": "kurye-hedef.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:122066083613:android:27497f15620b626e680bf4",
+        "android_client_info": {
+          "package_name": "com.kuryehedef.jeafrid"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCKeuSepgtGB8x8veJWrBVU4PHmbA5kQvc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
