@@ -29,22 +29,33 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install Capacitor and background geolocation plugin
+      - name: Backup existing Android files
+        run: |
+          mkdir -p /tmp/cap_backup/res/xml
+          [ -f android/app/build.gradle ] && cp android/app/build.gradle /tmp/cap_backup/build.gradle
+          [ -f android/app/google-services.json ] && cp android/app/google-services.json /tmp/cap_backup/google-services.json
+          [ -f google-services.json ] && cp google-services.json /tmp/cap_backup/google-services.json
+          [ -f android/app/src/main/AndroidManifest.xml ] && cp android/app/src/main/AndroidManifest.xml /tmp/cap_backup/AndroidManifest.xml
+          [ -f android/app/src/main/res/xml/file_paths.xml ] && cp android/app/src/main/res/xml/file_paths.xml /tmp/cap_backup/res/xml/file_paths.xml
+
+      - name: Install Capacitor and required plugins
         run: |
           if [ ! -f package.json ]; then
             npm init -y
           fi
-          npm install @capacitor/core @capacitor/cli @capacitor/android @capgo/background-geolocation --no-save
+          npm install @capacitor/core @capacitor/cli @capacitor/android @capgo/background-geolocation @capacitor/local-notifications @capacitor-firebase/authentication @capacitor-firebase/firestore --no-save
 
-      - name: Ensure Android project exists without wiping custom files
+      - name: Generate fresh Android project with gradlew
         run: |
-          if [ ! -d android ]; then
-            npx cap add android
-          fi
+          rm -rf android
+          npx cap add android
 
-      - name: Copy google-services.json if present at root
-        if: hashFiles('google-services.json') != ''
-        run: cp google-services.json android/app/google-services.json
+      - name: Restore custom files and google-services.json
+        run: |
+          [ -f /tmp/cap_backup/build.gradle ] && cp /tmp/cap_backup/build.gradle android/app/build.gradle
+          [ -f /tmp/cap_backup/AndroidManifest.xml ] && cp /tmp/cap_backup/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          [ -f /tmp/cap_backup/res/xml/file_paths.xml ] && mkdir -p android/app/src/main/res/xml && cp /tmp/cap_backup/res/xml/file_paths.xml android/app/src/main/res/xml/file_paths.xml
+          [ -f /tmp/cap_backup/google-services.json ] && cp /tmp/cap_backup/google-services.json android/app/google-services.json
 
       - name: Sync Capacitor
         run: npx cap sync android
